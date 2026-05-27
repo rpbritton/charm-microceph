@@ -1,13 +1,13 @@
 cryptography
-ops<3.4
+ops<3.8
 pyroute2
 netifaces
 jsonschema
 tenacity
 jinja2
-pydantic>=2.12,<2.13 
-cosl==0.0.55
-requests<2.32 # https://github.com/psf/requests/issues/6707 (similar issue with http+unix)
+pydantic>=2.13,<2.14
+cosl==0.1.1
+requests<2.35
 git+https://opendev.org/openstack/sunbeam-charms#egg=ops-sunbeam&subdirectory=ops-sunbeam
 git+https://github.com/canonical/ceph-charms#egg=charms_ceph&subdirectory=charms.ceph
 
