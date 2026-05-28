@@ -73,6 +73,25 @@ echo "==> Enabling load-balancer"
 lxc exec "${VM_NAME}" -- k8s enable load-balancer
 
 # MetalLB webhook needs its pods running before config can be applied.
+# `kubectl wait --for=condition=ready pod` errors immediately when zero pods
+# match the selector, and `k8s enable load-balancer` returns before MetalLB's
+# Deployment has scheduled pods. Wait for the Deployments to become available
+# first (they don't need to exist beforehand — `kubectl wait --for=create`
+# polls for the resource to appear), then wait on pod readiness.
+echo "==> Waiting for MetalLB deployments to be created"
+lxc exec "${VM_NAME}" -- k8s kubectl wait \
+  --for=create deployment \
+  -l app.kubernetes.io/name=metallb \
+  -n metallb-system \
+  --timeout=180s
+
+echo "==> Waiting for MetalLB deployments to become available"
+lxc exec "${VM_NAME}" -- k8s kubectl wait \
+  --for=condition=available deployment \
+  -l app.kubernetes.io/name=metallb \
+  -n metallb-system \
+  --timeout=180s
+
 echo "==> Waiting for MetalLB pods to be ready"
 lxc exec "${VM_NAME}" -- k8s kubectl wait \
   --for=condition=ready pod \
